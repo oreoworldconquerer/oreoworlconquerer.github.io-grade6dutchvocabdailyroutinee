@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutch Vocab Study & Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+        }
+
+        .menu-screen {
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+        }
+
+        .emoji {
+            font-size: 4em;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .emoji {
+                font-size: 3em;
+            }
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .menu-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .study-screen, .quiz-screen, .result-screen {
+            display: none;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 40px 0;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 450px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .flashcard {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .flashcard {
+                height: 450px;
+            }
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .card-face {
+                padding: 20px 15px;
+            }
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .card-emoji {
+                font-size: 3em;
+                margin-bottom: 10px;
+                margin-top: 5px;
+            }
+        }
+
+        .card-word {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            word-wrap: break-word;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .card-word {
+                font-size: 1.8em;
+                margin-bottom: 10px;
+            }
+        }
+
+        .card-hint {
+            font-size: 1.2em;
+            opacity: 0.9;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .card-hint {
+                font-size: 1em;
+            }
+        }
+
+        .flashcard-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .flashcard-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover {
+            background: #764ba2;
+        }
+
+        .card-counter {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #999;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #777;
+        }
+
+        .conjugation-section {
+            background: #f0f0ff;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .conjugation-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .conjugation-section {
+                padding: 12px;
+                margin: 8px 0;
+            }
+
+            .conjugation-section h3 {
+                font-size: 1em;
+            }
+        }
+
+        .conjugation-table {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .conjugation-table tr {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            margin: 4px 0;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .pronoun {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .verb-form {
+            color: #333;
+            font-size: 1.2em;
+            word-wrap: break-word;
+        }
+
+        @media (max-width: 768px) {
+            .pronoun {
+                font-size: 1em;
+            }
+
+            .verb-form {
+                font-size: 1em;
+            }
+        }
+
+        /* Quiz Styles */
+        .progress-bar {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .round-info {
+            text-align: center;
+            font-size: 1.3em;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .question-text {
+                font-size: 1.5em;
+            }
+        }
+
+        .question-type {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 20px;
+            font-size: 1.2em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .option-btn.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        /* Type Answer Styles */
+        .type-answer-container {
+            text-align: center;
+        }
+
+        .type-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5em;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+        }
+
+        .type-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover {
+            background: #764ba2;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .feedback.correct {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .feedback.wrong {
+            background: #f44336;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 6em;
+            margin: 20px 0;
+        }
+
+        .result-score {
+            font-size: 2.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .result-message {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .next-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .next-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Menu Screen -->
+        <div class="menu-screen" id="menuScreen">
+            <div class="emoji">🇳🇱</div>
+            <h1>Dutch Learning App!</h1>
+            <p class="subtitle">Choose your mode to get started</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="showLevelSelection('study')">📚 Study Flashcards</button>
+                <button class="menu-btn" onclick="showLevelSelection('quiz')">🎯 Take Quiz</button>
+            </div>
+        </div>
+
+        <!-- Level Selection Screen -->
+        <div class="menu-screen" id="levelScreen" style="display: none;">
+            <button class="back-btn" onclick="backToMainMenu()">⬅️ Back</button>
+            <div class="emoji">🎯</div>
+            <h1 id="levelTitle">Select Difficulty</h1>
+            <p class="subtitle" id="levelSubtitle">Choose your level</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="selectLevel('normal')" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                    😊 Normal<br><span style="font-size: 0.8em; opacity: 0.9;">15 basic words</span>
+                </button>
+                <button class="menu-btn" onclick="selectLevel('hard')" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);">
+                    💪 Hard<br><span style="font-size: 0.8em; opacity: 0.9;">38 words</span>
+                </button>
+                <button class="menu-btn" onclick="selectLevel('extreme')" style="background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);">
+                    🔥 Extreme<br><span style="font-size: 0.8em; opacity: 0.9;">58 words!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Study Screen -->
+        <div class="study-screen" id="studyScreen">
+            <button class="back-btn" onclick="backToMenu()">⬅️ Back to Menu</button>
+            <h1 style="text-align: center; margin-bottom: 20px;">Study Flashcards</h1>
+            
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="card-face card-front">
+                        <div class="card-emoji" id="cardEmoji"></div>
+                        <div class="card-word" id="cardDutch"></div>
+                        <div class="card-hint">Click to flip! 🔄</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-word" id="cardEnglish"></div>
+                        <div class="conjugation-section" id="conjugationSection" style="display: none;">
+                            <h3 style="color: #667eea; margin-bottom: 10px;">Conjugation:</h3>
+                            <table class="conjugation-table" id="conjugationTable"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flashcard-nav">
+                <button class="nav-btn" onclick="previousCard()">⬅️ Previous</button>
+                <div class="card-counter" id="cardCounter"></div>
+                <button class="nav-btn" onclick="nextCard()">Next ➡️</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-screen" id="quizScreen">
+            <button class="back-btn" onclick="backToMenu()">⬅️ Back to Menu</button>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div class="round-info" id="roundInfo">Round 1</div>
+            <div class="score" id="scoreDisplay">Score: 0 / 0 🌟</div>
+            <div class="question-box">
+                <div class="question-type" id="questionType"></div>
+                <div class="question-text" id="question"></div>
+            </div>
+            <div id="answerArea"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question ➡️</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-screen" id="resultScreen">
+            <div class="result-emoji" id="resultEmoji"></div>
+            <h1>Round Complete!</h1>
+            <div class="result-score" id="finalScore"></div>
+            <div class="result-message" id="resultMessage"></div>
+            <button class="menu-btn" id="resultBtn" onclick="continueOrFinish()">Next Round! 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const vocabularyLevels = {
+            normal: [
+                // Eating & Drinking (Basic)
+                { dutch: "eten", english: "to eat", category: "🍴" },
+                { dutch: "drinken", english: "to drink", category: "🥤" },
+                { dutch: "ontbijten", english: "to have breakfast", category: "🍳" },
+                { dutch: "lunchen", english: "to have lunch", category: "🥗" },
+                { dutch: "koken", english: "to cook", category: "👨‍🍳" },
+                
+                // Bathroom (Basic)
+                { dutch: "douchen", english: "to shower", category: "🚿" },
+                { dutch: "tanden poetsen", english: "to brush teeth", category: "🦷" },
+                { dutch: "zich aankleden", english: "to get dressed", category: "👔" },
+                
+                // Activities (Basic)
+                { dutch: "slapen", english: "to sleep", category: "😴" },
+                { dutch: "lezen", english: "to read", category: "📖" },
+                { dutch: "sporten", english: "to do sports", category: "⚽" },
+                { dutch: "zwemmen", english: "to swim", category: "🏊" },
+                { dutch: "fietsen", english: "to cycle", category: "🚴" },
+                { dutch: "werken", english: "to work", category: "💼" },
+                { dutch: "leren", english: "to learn", category: "🎓" }
+            ],
+            hard: [
+                // All normal words plus...
+                { dutch: "avondeten", english: "to have dinner", category: "🍽️" },
+                { dutch: "afdrogen", english: "to dry (dishes)", category: "🧽" },
+                { dutch: "boodschappen doen", english: "to do groceries", category: "🛒" },
+                { dutch: "de afwas doen", english: "to do the dishes", category: "🍽️" },
+                { dutch: "thee drinken", english: "to drink tea", category: "☕" },
+                
+                { dutch: "haren kammen", english: "to comb hair", category: "💇" },
+                { dutch: "zich wassen", english: "to wash oneself", category: "🧼" },
+                
+                { dutch: "huiswerk maken", english: "to do homework", category: "📚" },
+                { dutch: "televisie kijken", english: "to watch television", category: "📺" },
+                { dutch: "muziek luisteren", english: "to listen to music", category: "🎵" },
+                { dutch: "internetten", english: "to use the internet", category: "💻" },
+                { dutch: "rusten", english: "to rest", category: "🛋️" },
+                
+                { dutch: "fitnessen", english: "to work out", category: "💪" },
+                { dutch: "voetballen", english: "to play football", category: "⚽" },
+                { dutch: "wandelen", english: "to walk", category: "🚶" },
+                { dutch: "hardlopen", english: "to run", category: "🏃" },
+                { dutch: "tennissen", english: "to play tennis", category: "🎾" },
+                
+                { dutch: "bellen", english: "to call", category: "📞" },
+                { dutch: "mailen", english: "to email", category: "📧" },
+                { dutch: "praten", english: "to talk", category: "💬" },
+                { dutch: "studeren", english: "to study", category: "📝" },
+                { dutch: "schrijven", english: "to write", category: "✍️" }
+            ],
+            extreme: [
+                // All hard words plus...
+                { dutch: "op bezoek komen", english: "to visit", category: "🏠" },
+                { dutch: "naar een café gaan", english: "to go to a café", category: "☕" },
+                
+                { dutch: "schoonmaken", english: "to clean", category: "🧹" },
+                { dutch: "stofzuigen", english: "to vacuum", category: "🧹" },
+                { dutch: "wassen", english: "to wash (clothes)", category: "👕" },
+                { dutch: "strijken", english: "to iron", category: "👔" },
+                
+                { dutch: "opruimen", english: "to tidy up", category: "📦" },
+                { dutch: "tuinieren", english: "to garden", category: "🌱" },
+                { dutch: "boodschappen uitpakken", english: "to unpack groceries", category: "📦" },
+                { dutch: "de tafel dekken", english: "to set the table", category: "🍽️" },
+                { dutch: "de was ophangen", english: "to hang the laundry", category: "👕" },
+                
+                { dutch: "ontspannen", english: "to relax", category: "😌" },
+                { dutch: "mediteren", english: "to meditate", category: "🧘" },
+                { dutch: "yoga doen", english: "to do yoga", category: "🧘" },
+                { dutch: "joggen", english: "to jog", category: "🏃" },
+                { dutch: "skaten", english: "to skate", category: "⛸️" },
+                
+                { dutch: "winkelen", english: "to shop", category: "🛍️" },
+                { dutch: "koken voor vrienden", english: "to cook for friends", category: "👨‍🍳" },
+                { dutch: "een feestje geven", english: "to throw a party", category: "🎉" },
+                { dutch: "spelletjes spelen", english: "to play games", category: "🎮" },
+                { dutch: "naar de bioscoop gaan", english: "to go to the cinema", category: "🎬" }
+            ]
+        };
+
+        // Build complete vocabulary lists for each level
+        const vocabulary = {
+            normal: vocabularyLevels.normal,
+            hard: [...vocabularyLevels.normal, ...vocabularyLevels.hard],
+            extreme: [...vocabularyLevels.normal, ...vocabularyLevels.hard, ...vocabularyLevels.extreme]
+        };
+
+        // Dutch conjugation helper function
+        function getStem(infinitive) {
+            // Step 1: Remove -en
+            let stem = infinitive.slice(0, -2);
+            
+            // Step 2: Handle double consonant reduction
+            // If stem ends with double consonant, reduce to single
+            if (stem.length >= 2) {
+                const lastTwo = stem.slice(-2);
+                if (lastTwo[0] === lastTwo[1] && 'bcdfghjklmnpqrstvwxz'.includes(lastTwo[0])) {
+                    stem = stem.slice(0, -1);
+                }
+            }
+            
+            // Step 3: Long vowel protection
+            // Check if removing -en created a short vowel that should be long
+            const vowels = 'aeiou';
+            if (stem.length >= 2) {
+                const lastChar = stem.slice(-1);
+                const secondLast = stem.slice(-2, -1);
+                
+                // If we have consonant + single vowel + consonant, double the vowel
+                if (vowels.includes(secondLast) && !vowels.includes(lastChar)) {
+                    const beforeVowel = stem.slice(-3, -2);
+                    if (!vowels.includes(beforeVowel)) {
+                        // Need to double the vowel
+                        stem = stem.slice(0, -2) + secondLast + secondLast + lastChar;
+                    }
+                }
+            }
+            
+            // Step 4: Handle v->f and z->s at end of syllable
+            if (stem.endsWith('v')) {
+                stem = stem.slice(0, -1) + 'f';
+            }
+            if (stem.endsWith('z')) {
+                stem = stem.slice(0, -1) + 's';
+            }
+            
+            return stem;
+        }
+
+        // Flashcard variables
+        let currentCard = 0;
+        let isFlipped = false;
+        let currentVocabulary = [];
+        let selectedLevel = 'normal';
+
+        // Quiz variables
+        let currentQuestion = 0;
+        let score = 0;
+        let totalQuestions = 0;
+        let round = 1;
+        let shuffledQuestions = [];
+        let incorrectQuestions = [];
+
+        function backToMenu() {
+            document.getElementById('studyScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('levelScreen').style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'block';
+        }
+
+        function backToMainMenu() {
+            document.getElementById('levelScreen').style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'block';
+        }
+
+        let selectedMode = 'study'; // 'study' or 'quiz'
+
+        function showLevelSelection(mode) {
+            selectedMode = mode;
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('levelScreen').style.display = 'block';
+            
+            if (mode === 'study') {
+                document.getElementById('levelTitle').textContent = 'Select Study Level';
+                document.getElementById('levelSubtitle').textContent = 'Choose which words to study';
+            } else {
+                document.getElementById('levelTitle').textContent = 'Select Quiz Difficulty';
+                document.getElementById('levelSubtitle').textContent = 'Choose your challenge level';
+            }
+        }
+
+        function selectLevel(level) {
+            selectedLevel = level;
+            currentVocabulary = vocabulary[level];
+            
+            if (selectedMode === 'study') {
+                showStudyMode();
+            } else {
+                startQuiz();
+            }
+        }
+
+        // FLASHCARD FUNCTIONS
+        function showStudyMode() {
+            document.getElementById('levelScreen').style.display = 'none';
+            document.getElementById('studyScreen').style.display = 'block';
+            currentCard = 0;
+            displayCard();
+        }
+
+        function displayCard() {
+            const card = currentVocabulary[currentCard];
+            document.getElementById('cardEmoji').textContent = card.category;
+            document.getElementById('cardDutch').textContent = card.dutch;
+            document.getElementById('cardEnglish').textContent = card.english;
+            document.getElementById('cardCounter').textContent = `${currentCard + 1} / ${currentVocabulary.length}`;
+            
+            // Hide conjugation section
+            document.getElementById('conjugationSection').style.display = 'none';
+            
+            // Reset flip
+            document.getElementById('flashcard').classList.remove('flipped');
+            isFlipped = false;
+        }
+
+        function generateConjugation(card) {
+            const infinitive = card.infinitive;
+            const stem = getStem(infinitive);
+            let conjugations = [];
+            
+            if (card.reflexive && card.separable) {
+                // Reflexive separable verb like "zich aankleden"
+                const baseStem = getStem(infinitive);
+                conjugations = [
+                    { pronoun: 'ik', form: `kleed me ${card.separable}` },
+                    { pronoun: 'jij/je', form: `kleedt je ${card.separable}` },
+                    { pronoun: 'u', form: `kleedt u ${card.separable}` },
+                    { pronoun: 'hij/zij/het', form: `kleedt zich ${card.separable}` },
+                    { pronoun: 'wij/we', form: `kleden ons ${card.separable}` },
+                    { pronoun: 'jullie', form: `kleden je ${card.separable}` },
+                    { pronoun: 'zij/ze', form: `kleden zich ${card.separable}` }
+                ];
+            } else if (card.separable) {
+                // Separable verb
+                conjugations = [
+                    { pronoun: 'ik', form: `${stem} ${card.separable}` },
+                    { pronoun: 'jij/je', form: `${stem}${stem.endsWith('t') ? '' : 't'} ${card.separable}` },
+                    { pronoun: 'u', form: `${stem}${stem.endsWith('t') ? '' : 't'} ${card.separable}` },
+                    { pronoun: 'hij/zij/het', form: `${stem}${stem.endsWith('t') ? '' : 't'} ${card.separable}` },
+                    { pronoun: 'wij/we', form: `${infinitive}` },
+                    { pronoun: 'jullie', form: `${infinitive}` },
+                    { pronoun: 'zij/ze', form: `${infinitive}` }
+                ];
+            } else {
+                // Regular verb
+                // NO DOUBLE -T RULE: if stem ends in -t, don't add another -t
+                const tEnding = stem.endsWith('t') ? '' : 't';
+                
+                conjugations = [
+                    { pronoun: 'ik', form: stem },
+                    { pronoun: 'jij/je', form: `${stem}${tEnding}` },
+                    { pronoun: 'u', form: `${stem}${tEnding}` },
+                    { pronoun: 'hij/zij/het', form: `${stem}${tEnding}` },
+                    { pronoun: 'wij/we', form: infinitive },
+                    { pronoun: 'jullie', form: infinitive },
+                    { pronoun: 'zij/ze', form: infinitive }
+                ];
+            }
+            
+            return conjugations.map(c => 
+                `<tr><td class="pronoun">${c.pronoun}</td><td class="verb-form">${c.form}</td></tr>`
+            ).join('');
+        }
+
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            card.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            if (currentCard < currentVocabulary.length - 1) {
+                currentCard++;
+                displayCard();
+            }
+        }
+
+        function previousCard() {
+            if (currentCard > 0) {
+                currentCard--;
+                displayCard();
+            }
+        }
+
+        // QUIZ FUNCTIONS
+        function startQuiz() {
+            document.getElementById('levelScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            totalQuestions = 0;
+            round = 1;
+            incorrectQuestions = [];
+            shuffledQuestions = [...currentVocabulary].sort(() => Math.random() - 0.5);
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = shuffledQuestions[currentQuestion];
+            const questionTypes = ['multiple-choice', 'type-dutch', 'type-english'];
+            const questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+            
+            document.getElementById('roundInfo').textContent = `Round ${round}`;
+            document.getElementById('questionType').textContent = getQuestionTypeLabel(questionType);
+            
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = '';
+            
+            if (questionType === 'multiple-choice') {
+                showMultipleChoice(question);
+            } else if (questionType === 'type-dutch') {
+                showTypeDutch(question);
+            } else if (questionType === 'type-english') {
+                showTypeEnglish(question);
+            }
+
+            updateProgress();
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function getQuestionTypeLabel(type) {
+            const labels = {
+                'multiple-choice': '📝 Multiple Choice',
+                'type-dutch': '⌨️ Type the Dutch word',
+                'type-english': '⌨️ Type the English translation',
+                'conjugation': '🔄 Conjugation Practice'
+            };
+            return labels[type];
+        }
+
+        function showMultipleChoice(question) {
+            document.getElementById('question').innerHTML = question.category + " " + question.dutch;
+            
+            const wrongAnswers = currentVocabulary
+                .filter(q => q.english !== question.english)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(q => q.english);
+            
+            const allAnswers = [question.english, ...wrongAnswers].sort(() => Math.random() - 0.5);
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            allAnswers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkMultipleChoice(answer, question.english, btn, question);
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('answerArea').appendChild(optionsDiv);
+        }
+
+        function checkMultipleChoice(selected, correct, button, question) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            totalQuestions++;
+            if (selected === correct) {
+                button.classList.add('correct');
+                score++;
+            } else {
+                button.classList.add('wrong');
+                incorrectQuestions.push(question);
+                buttons.forEach(btn => {
+                    if (btn.textContent === correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            updateScore();
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function showTypeDutch(question) {
+            document.getElementById('question').innerHTML = question.category + "<br>Translate to Dutch:<br><strong>" + question.english + "</strong>";
+            
+            const container = document.createElement('div');
+            container.className = 'type-answer-container';
+            container.innerHTML = `
+                <input type="text" class="type-input" id="typeInput" placeholder="Type your answer here..." autocomplete="off">
+                <button class="submit-btn" onclick="checkTypedAnswer('${question.dutch}', false, ${JSON.stringify(question).replace(/"/g, '&quot;')})">Submit Answer ✓</button>
+                <div id="feedback"></div>
+            `;
+            
+            document.getElementById('answerArea').appendChild(container);
+            document.getElementById('typeInput').focus();
+            
+            document.getElementById('typeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkTypedAnswer(question.dutch, false, question);
+                }
+            });
+        }
+
+        function showTypeEnglish(question) {
+            document.getElementById('question').innerHTML = question.category + "<br>Translate to English:<br><strong>" + question.dutch + "</strong>";
+            
+            const container = document.createElement('div');
+            container.className = 'type-answer-container';
+            container.innerHTML = `
+                <input type="text" class="type-input" id="typeInput" placeholder="Type your answer here..." autocomplete="off">
+                <button class="submit-btn" onclick="checkTypedAnswer('${question.english}', false, ${JSON.stringify(question).replace(/"/g, '&quot;')})">Submit Answer ✓</button>
+                <div id="feedback"></div>
+            `;
+            
+            document.getElementById('answerArea').appendChild(container);
+            document.getElementById('typeInput').focus();
+            
+            document.getElementById('typeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkTypedAnswer(question.english, false, question);
+                }
+            });
+        }
+
+        function showConjugation(question) {
+            const pronouns = ['ik', 'jij', 'hij/zij', 'wij', 'jullie', 'zij'];
+            const randomPronoun = pronouns[Math.floor(Math.random() * pronouns.length)];
+            
+            document.getElementById('question').innerHTML = question.category + "<br>Conjugate:<br><strong>" + randomPronoun + " + " + question.dutch + "</strong>";
+            
+            let correctAnswer;
+            const stem = question.stem;
+            const isSeparable = question.dutch.includes(' ');
+            
+            if (isSeparable) {
+                const parts = stem.split(' ');
+                const mainStem = parts[0];
+                const particle = parts[1];
+                
+                if (randomPronoun === 'ik') correctAnswer = `${mainStem} ${particle}`;
+                else if (randomPronoun === 'jij' || randomPronoun === 'hij/zij') correctAnswer = `${mainStem}t ${particle}`;
+                else correctAnswer = `${mainStem}en ${particle}`;
+            } else {
+                if (randomPronoun === 'ik') correctAnswer = stem;
+                else if (randomPronoun === 'jij' || randomPronoun === 'hij/zij') correctAnswer = stem + 't';
+                else correctAnswer = stem + 'en';
+            }
+            
+            const container = document.createElement('div');
+            container.className = 'type-answer-container';
+            container.innerHTML = `
+                <input type="text" class="type-input" id="typeInput" placeholder="Type the conjugated form..." autocomplete="off">
+                <button class="submit-btn" onclick="checkTypedAnswer('${correctAnswer}', true, ${JSON.stringify(question).replace(/"/g, '&quot;')})">Submit Answer ✓</button>
+                <div id="feedback"></div>
+            `;
+            
+            document.getElementById('answerArea').appendChild(container);
+            document.getElementById('typeInput').focus();
+            
+            document.getElementById('typeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkTypedAnswer(correctAnswer, true, question);
+                }
+            });
+        }
+
+        function checkTypedAnswer(correct, isConjugation, question) {
+            const input = document.getElementById('typeInput');
+            let userAnswer = input.value.trim().toLowerCase();
+            const correctAnswer = correct.toLowerCase();
+            const feedback = document.getElementById('feedback');
+            
+            input.disabled = true;
+            document.querySelector('.submit-btn').disabled = true;
+            
+            totalQuestions++;
+            
+            // For conjugation questions, allow answers with or without pronouns
+            let isCorrect = false;
+            if (isConjugation) {
+                // Remove common pronouns from the user's answer
+                const cleanedAnswer = userAnswer
+                    .replace(/^(ik|jij|je|hij|zij|het|wij|we|jullie|ze)\s+/i, '')
+                    .trim();
+                
+                // Check if either the full answer or cleaned answer matches
+                isCorrect = (userAnswer === correctAnswer) || (cleanedAnswer === correctAnswer);
+            } else {
+                isCorrect = (userAnswer === correctAnswer);
+            }
+            
+            if (isCorrect) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✓ Correct! ' + correct;
+                score++;
+            } else {
+                feedback.className = 'feedback wrong';
+                feedback.textContent = '✗ Incorrect. Correct answer: ' + correct;
+                incorrectQuestions.push(question);
+            }
+            
+            updateScore();
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < shuffledQuestions.length) {
+                showQuestion();
+            } else {
+                showRoundResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / shuffledQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `Score: ${score} / ${totalQuestions} 🌟`;
+        }
+
+        function showRoundResults() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const percentage = (score / totalQuestions) * 100;
+            let emoji, message;
+            
+            if (percentage === 100) {
+                emoji = '🏆';
+                message = 'Perfect Score! You are a Dutch master!';
+                document.getElementById('resultBtn').textContent = 'Back to Menu 🏠';
+                document.getElementById('resultBtn').onclick = backToMenu;
+            } else {
+                emoji = '💪';
+                message = `You got ${score} out of ${totalQuestions} correct. Let's practice the ones you missed!`;
+                document.getElementById('resultBtn').textContent = 'Next Round! 🚀';
+                document.getElementById('resultBtn').onclick = continueOrFinish;
+            }
+            
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('finalScore').textContent = `${score} / ${totalQuestions}`;
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function continueOrFinish() {
+            const percentage = (score / totalQuestions) * 100;
+            
+            if (percentage === 100) {
+                backToMenu();
+            } else {
+                // Start new round with incorrect questions
+                round++;
+                shuffledQuestions = [...incorrectQuestions].sort(() => Math.random() - 0.5);
+                incorrectQuestions = [];
+                currentQuestion = 0;
+                score = 0;
+                totalQuestions = 0;
+                
+                document.getElementById('resultScreen').style.display = 'none';
+                document.getElementById('quizScreen').style.display = 'block';
+                showQuestion();
+            }
+        }
+    </script>
+</body>
+</html>
